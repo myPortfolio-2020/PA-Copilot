@@ -1,0 +1,512 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>PA Case Study Discussion</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky agenda timeline + transport, chapter rail, 16:10 stage (slide or screenshot), narration panel.
+   Palette: blue-grey clinical neutrals, one blue accent from the product, violet reserved for anything the AI says. */
+:root{
+  --bg:#F3F6FB; --surface:#FFFFFF; --surface-2:#EAF0F9; --fg:#14202E; --fg-2:#4A5A6E; --line:#D5DDE9;
+  --accent:#1F5FD6; --accent-fg:#FFFFFF; --accent-soft:#E3EDFF; --ai:#6A3BD0; --ai-soft:#F0EAFD;
+  --ok:#1E7A3C; --ok-soft:#E5F4EA; --warn:#A24A00; --warn-soft:#FFF1DE; --bad:#B3261E; --bad-soft:#FCE9E7;
+  --slide:#FFFFFF; --slide-ink:#14202E;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E141C; --surface:#161F2B; --surface-2:#1C2735; --fg:#E7EDF5; --fg-2:#9DAEC2; --line:#2A3748;
+  --accent:#6BA0FF; --accent-fg:#0B1220; --accent-soft:#18305A; --ai:#B79CFF; --ai-soft:#2A2145;
+  --ok:#6FD093; --ok-soft:#14301F; --warn:#FFB267; --warn-soft:#3A2814; --bad:#FF8F86; --bad-soft:#3C1B19;
+  --slide:#121A25; --slide-ink:#E7EDF5; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E141C; --surface:#161F2B; --surface-2:#1C2735; --fg:#E7EDF5; --fg-2:#9DAEC2; --line:#2A3748;
+  --accent:#6BA0FF; --accent-fg:#0B1220; --accent-soft:#18305A; --ai:#B79CFF; --ai-soft:#2A2145;
+  --ok:#6FD093; --ok-soft:#14301F; --warn:#FFB267; --warn-soft:#3A2814; --bad:#FF8F86; --bad-soft:#3C1B19;
+  --slide:#121A25; --slide-ink:#E7EDF5; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.55}
+button,select{font-family:inherit;font-size:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1360px;margin:0 auto;padding-inline:16px}
+
+header.top{padding-block:20px 14px}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-2)}
+h1{margin:4px 0 6px;font-size:clamp(24px,3.4vw,34px);line-height:1.15;font-weight:600;text-wrap:balance}
+.lede{margin:0;color:var(--fg-2);max-width:72ch}
+
+/* Transport + agenda timeline */
+.transport{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-block:1px solid var(--line)}
+.transport .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-block:10px}
+.tbtn{min-height:40px;min-width:40px;padding:0 14px;border:1px solid var(--line);background:var(--surface);border-radius:6px;cursor:pointer;font-weight:500}
+.tbtn:hover{background:var(--surface-2)}
+.tbtn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);min-width:132px}
+.tbtn.primary:hover{filter:brightness(1.08)}
+.tgroup{display:flex;gap:8px;align-items:center}
+.tlabel{font-size:13px;color:var(--fg-2);display:flex;align-items:center;gap:6px}
+select{min-height:40px;padding:0 8px;border:1px solid var(--line);background:var(--surface);border-radius:6px;max-width:210px}
+.tcheck{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--fg-2);cursor:pointer}
+.clock{margin-left:auto;font-family:var(--font-mono);font-size:13px;color:var(--fg-2);font-variant-numeric:tabular-nums;text-align:right}
+.clock b{color:var(--fg);font-weight:500}
+.agenda{display:flex;gap:3px;padding-block:0 10px}
+.agenda button{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:4px}
+.agenda button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.agenda .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.agenda .bar i{display:block;height:100%;width:0;background:var(--accent)}
+.agenda .lbl{font-size:11px;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--font-mono)}
+.agenda button.on .lbl{color:var(--fg);font-weight:500}
+
+/* Layout */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px;padding-block:20px 48px}
+.rail{min-width:0;align-self:start;position:sticky;top:calc(env(safe-area-inset-top,0px) + 120px);max-height:calc(100vh - 136px);overflow:auto}
+.rail h2{margin:0 0 8px;font-size:12px;font-family:var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--fg-2);font-weight:500}
+.sec{margin:0 0 8px;border:1px solid var(--line);background:var(--surface);border-radius:8px;overflow:hidden}
+.sec>button{all:unset;box-sizing:border-box;display:flex;width:100%;gap:10px;align-items:baseline;padding:10px 12px;cursor:pointer;font-weight:600;font-size:14px}
+.sec>button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.sec>button .k{font-family:var(--font-mono);font-size:12px;font-weight:500;color:var(--accent);flex:none}
+.sec>button .n{margin-left:auto;font-family:var(--font-mono);font-size:12px;font-weight:400;color:var(--fg-2);flex:none}
+.sec.active>button{background:var(--accent-soft)}
+.sec ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);display:none}
+.sec.active ol{display:block}
+.sec li button{all:unset;box-sizing:border-box;display:block;width:100%;padding:7px 12px 7px 34px;font-size:13px;color:var(--fg-2);cursor:pointer}
+.sec li button:hover{background:var(--surface-2)}
+.sec li button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.sec li.cur button{color:var(--fg);font-weight:600;background:var(--surface-2)}
+
+/* Stage */
+.stage{min-width:0;display:flex;flex-direction:column;gap:16px}
+.frame{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.chrome{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--surface-2);font-family:var(--font-mono);font-size:12px;color:var(--fg-2)}
+.chrome span.d{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.chrome em{font-style:normal;margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.viewport{position:relative;aspect-ratio:16/10;max-width:100%}
+.viewport img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left;cursor:zoom-in}
+.zoomhint{position:absolute;right:10px;bottom:10px;background:rgba(10,18,30,.78);color:#fff;font-size:12px;padding:4px 8px;border-radius:4px;pointer-events:none}
+
+/* Slides: scale with the frame like a video */
+.slide{position:absolute;inset:0;container-type:inline-size;background:var(--slide);color:var(--slide-ink);padding:5.5cqi 6cqi;display:flex;flex-direction:column;gap:2.4cqi;overflow:hidden}
+.slide .kick{font-family:var(--font-mono);font-size:1.5cqi;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.slide h2{margin:0;font-size:4.2cqi;line-height:1.1;font-weight:600;letter-spacing:-.01em;text-wrap:balance;max-width:28ch}
+.slide p{margin:0;font-size:2cqi;line-height:1.45;color:var(--fg-2);max-width:60ch}
+.slide .foot{margin-top:auto;font-size:1.35cqi;color:var(--fg-2);font-family:var(--font-mono)}
+.s-title{justify-content:center;gap:2cqi}
+.s-title h2{font-size:7.4cqi;max-width:none}
+.s-title .sub{font-size:2.6cqi;color:var(--fg-2);max-width:40ch;line-height:1.35}
+.s-title .meta{display:flex;flex-wrap:wrap;gap:1.2cqi;margin-top:1.4cqi}
+.chip{font-size:1.5cqi;padding:.5cqi 1.3cqi;border-radius:999px;border:1px solid var(--line);color:var(--fg-2)}
+.chip.ai{border-color:transparent;background:var(--ai-soft);color:var(--ai)}
+.grid{display:grid;gap:1.6cqi;flex:1;min-height:0}
+.g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+.tile{border:1px solid var(--line);border-radius:1cqi;padding:1.8cqi;display:flex;flex-direction:column;gap:.8cqi;min-width:0}
+.tile b{font-size:1.9cqi;line-height:1.25}
+.tile span{font-size:1.55cqi;line-height:1.4;color:var(--fg-2)}
+.tile .no{font-family:var(--font-mono);font-size:1.4cqi;color:var(--accent)}
+.stat{border-top:.4cqi solid var(--accent);padding-top:1.4cqi;display:flex;flex-direction:column;gap:.6cqi}
+.stat .big{font-size:7cqi;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.stat .big small{font-size:2.6cqi;font-weight:500;color:var(--fg-2);margin-left:.4cqi}
+.stat span{font-size:1.65cqi;color:var(--fg-2);line-height:1.35}
+.agendalist{display:grid;gap:1cqi;flex:1}
+.arow{display:grid;grid-template-columns:7cqi 1fr 26cqi;align-items:center;gap:1.6cqi;font-size:2cqi}
+.arow .t{font-family:var(--font-mono);font-size:1.6cqi;color:var(--fg-2)}
+.arow .b{height:1.3cqi;border-radius:1cqi;background:var(--accent-soft);position:relative}
+.arow .b i{position:absolute;top:0;bottom:0;border-radius:1cqi;background:var(--accent)}
+.flow{display:flex;gap:1cqi;align-items:stretch;flex:1;min-height:0}
+.flow .stp{flex:1;border:1px solid var(--line);border-radius:1cqi;padding:1.6cqi;display:flex;flex-direction:column;gap:.8cqi;min-width:0}
+.flow .stp b{font-size:1.8cqi;line-height:1.25}
+.flow .stp span{font-size:1.45cqi;color:var(--fg-2);line-height:1.4}
+.flow .pain{margin-top:auto;font-size:1.35cqi;color:var(--warn);background:var(--warn-soft);border-radius:.6cqi;padding:.6cqi .9cqi;line-height:1.35}
+.flow .arr{align-self:center;color:var(--fg-2);font-size:2cqi}
+.persona{display:grid;grid-template-columns:24cqi 1fr;gap:2.4cqi;flex:1;min-height:0}
+.pcard{background:var(--accent-soft);border-radius:1.2cqi;padding:2.2cqi;display:flex;flex-direction:column;gap:1cqi}
+.pcard .av{width:7cqi;height:7cqi;border-radius:50%;background:var(--accent);color:var(--accent-fg);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:2.4cqi}
+.pcard b{font-size:2.4cqi}
+.pcard span{font-size:1.55cqi;color:var(--fg-2);line-height:1.4}
+.needs{display:grid;gap:1.2cqi;align-content:start}
+.need{display:grid;grid-template-columns:4cqi 1fr;gap:1.2cqi;align-items:start}
+.need .no{font-family:var(--font-mono);font-size:1.8cqi;color:var(--accent);padding-top:.2cqi}
+.need b{display:block;font-size:2cqi}
+.need span{font-size:1.6cqi;color:var(--fg-2);line-height:1.4}
+.insight{background:var(--ai-soft);border-radius:1cqi;padding:1.6cqi 2cqi;font-size:1.85cqi;line-height:1.4}
+.insight b{color:var(--ai)}
+.scale{display:grid;gap:1cqi;flex:1}
+.lv{display:grid;grid-template-columns:22cqi 1fr 20cqi;gap:1.6cqi;align-items:center;border-bottom:1px solid var(--line);padding-bottom:1cqi}
+.lv:last-child{border-bottom:0}
+.lv .tag{justify-self:start}
+.lv span{font-size:1.65cqi;line-height:1.35}
+.lv em{font-style:normal;font-size:1.45cqi;color:var(--fg-2);font-family:var(--font-mono)}
+.tag{display:inline-block;font-weight:600;padding:.35em .9em;border-radius:999px;font-size:1.5cqi;line-height:1.2}
+.tag.ok{background:var(--ok-soft);color:var(--ok)} .tag.warn{background:var(--warn-soft);color:var(--warn)} .tag.bad{background:var(--bad-soft);color:var(--bad)} .tag.ai{background:var(--ai-soft);color:var(--ai)}
+.sc{border:1px solid var(--line);border-radius:1cqi;padding:1.8cqi;display:flex;flex-direction:column;gap:1cqi;min-width:0}
+.sc .who{font-size:1.4cqi;color:var(--fg-2);font-family:var(--font-mono)}
+.sc b{font-size:2cqi;line-height:1.25}
+.sc span{font-size:1.5cqi;color:var(--fg-2);line-height:1.4}
+.sc .tag{align-self:flex-start;margin-top:auto}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:2.4cqi;flex:1;min-height:0}
+.list{margin:0;padding:0;list-style:none;display:grid;gap:1.1cqi;align-content:start}
+.list li{display:grid;grid-template-columns:2.4cqi 1fr;gap:1cqi;font-size:1.75cqi;line-height:1.4}
+.list li::before{content:"";width:1cqi;height:1cqi;border-radius:50%;background:var(--accent);margin-top:.75cqi}
+.list.warn li::before{background:var(--warn)}
+.list.ok li::before{background:var(--ok)}
+.colh{font-family:var(--font-mono);font-size:1.4cqi;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-2);margin-bottom:1.2cqi}
+.closing{font-size:2.6cqi;font-weight:600;line-height:1.3;border-left:.5cqi solid var(--ai);padding-left:2cqi;max-width:44ch}
+
+/* Narration panel */
+.panel{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px}
+.card{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:16px 18px;min-width:0}
+.stepmeta{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:0 0 4px}
+.card h3{margin:0 0 8px;font-size:20px;line-height:1.25;font-weight:600;text-wrap:balance}
+.say{margin:0;font-size:16px;line-height:1.6;max-width:68ch}
+.say .s{border-radius:3px;transition:background .2s}
+.say .s.on{background:var(--accent-soft)}
+.chap h4{margin:0 0 10px;font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;color:var(--fg-2)}
+.chap dl{margin:0;display:grid;gap:10px}
+.chap dt{font-size:12px;color:var(--fg-2)}
+.chap dd{margin:1px 0 0;font-size:14px}
+.chap dd.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.nosupport{display:none;margin:0;padding:10px 12px;border-radius:6px;background:var(--warn-soft);color:var(--warn);font-size:13px}
+.sources{padding-block:0 56px;color:var(--fg-2);font-size:13px}
+.sources h2{font-size:13px;font-family:var(--font-mono);letter-spacing:.08em;text-transform:uppercase;font-weight:500;margin:0 0 6px}
+.sources a{color:var(--accent)}
+
+.lb{position:fixed;inset:0;z-index:50;background:rgba(6,12,20,.86);display:flex;align-items:center;justify-content:center;padding:16px}
+.lb[hidden]{display:none}
+.lb img{max-width:100%;max-height:100%;border-radius:6px;background:#fff}
+.lb button{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;min-height:40px;padding:0 14px;border-radius:6px;border:0;background:#fff;color:#111;font-weight:600;cursor:pointer}
+
+@media (max-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .rail{position:static;max-height:none}
+  .panel{grid-template-columns:minmax(0,1fr)}
+  .clock{margin-left:0;text-align:left}
+}
+@media (max-width:640px){ .transport{position:static} .agenda .lbl{display:none} select{max-width:150px} .tbtn.primary{flex:1 1 100%} .tgroup{flex:1 1 100%} .tgroup .tbtn:not(.primary){flex:1} }
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="top wrap">
+  <div class="eyebrow">Case study &middot; Version 2 of the PA Copilot walkthrough</div>
+  <h1>PA Case Study Discussion</h1>
+  <p class="lede">A 15-minute narrated presentation in six timed parts: the product, the problem, the design thinking, a live prototype walkthrough, the AI scenarios, and what comes next. Press Play to start, or click any part of the agenda.</p>
+</header>
+
+<div class="transport" role="region" aria-label="Playback controls">
+  <div class="wrap">
+    <div class="tgroup">
+      <button class="tbtn" id="prev" type="button" aria-label="Previous step">&larr; Prev</button>
+      <button class="tbtn primary" id="play" type="button">&#9654; Play</button>
+      <button class="tbtn" id="next" type="button" aria-label="Next step">Next &rarr;</button>
+    </div>
+    <label class="tcheck" for="auto"><input type="checkbox" id="auto" checked> Auto-advance</label>
+    <label class="tlabel" for="voice">Voice <select id="voice"><option value="">Default</option></select></label>
+    <label class="tlabel" for="rate">Speed
+      <select id="rate"><option value="1" selected>Normal (15 min)</option><option value="1.2">Fast</option><option value="1.4">Faster</option></select></label>
+    <div class="clock" aria-live="off"><b id="elapsed">0:00</b> / 15:00 &middot; <span id="counter">Step 1</span></div>
+  </div>
+  <div class="wrap"><div class="agenda" id="agenda" role="group" aria-label="Agenda"></div></div>
+</div>
+
+<main class="wrap">
+  <div class="layout">
+    <nav class="rail" aria-label="Agenda and steps">
+      <h2>Agenda &middot; 15 minutes</h2>
+      <div id="railList"></div>
+    </nav>
+
+    <section class="stage" aria-label="Current step">
+      <div class="frame">
+        <div class="chrome"><span class="d"></span><span class="d"></span><span class="d"></span><em id="cap"></em></div>
+        <div class="viewport" id="viewport"></div>
+      </div>
+      <p class="nosupport" id="nosupport">Voice playback is not available in this browser. The script is shown below as text, and the arrow keys still move between steps.</p>
+      <div class="panel">
+        <div class="card">
+          <p class="stepmeta" id="stepmeta"></p>
+          <h3 id="stitle"></h3>
+          <p class="say" id="say"></p>
+        </div>
+        <aside class="card chap" id="chap" aria-label="Chapter details"></aside>
+      </div>
+    </section>
+  </div>
+  <section class="sources" aria-labelledby="srch">
+    <h2 id="srch">Sources</h2>
+    <p>Prior authorization figures: American Medical Association, 2024 prior authorization physician survey of 1,000 physicians, reported in <a href="https://www.ama-assn.org/practice-management/prior-authorization/fixing-prior-auth-nearly-40-prior-authorizations-week-way" target="_blank" rel="noopener">&ldquo;Fixing prior auth: Nearly 40 prior authorizations a week is way too many&rdquo;</a>. All screenshots are from the PA Copilot prototype; patients, documents and payer criteria in it are simulated.</p>
+  </section>
+</main>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Enlarged screenshot"><button type="button" id="lbclose">Close</button><img id="lbimg" alt=""></div>
+
+<script>
+var CH = [
+ {id:'intro', k:'01', name:'Introduction and product overview', short:'Intro', min:1, goal:'Say what PA Copilot is and how the next 15 minutes are organized.'},
+ {id:'problem', k:'02', name:'Healthcare problem and user', short:'Problem & user', min:2, goal:'Show why prior authorization hurts, and who does the work.'},
+ {id:'design', k:'03', name:'Research and design decisions', short:'Research & design', min:2, goal:'Connect what we learned to the choices in the product.'},
+ {id:'demo', k:'04', name:'Live prototype walkthrough', short:'Walkthrough', min:6, goal:'Follow one request end to end, from AI flag to confirmed submission.'},
+ {id:'scen', k:'05', name:'Four AI scenarios and edge cases', short:'AI scenarios', min:2, goal:'Show how the AI behaves when it is sure, unsure, or contradicted.'},
+ {id:'next', k:'06', name:'Testing, limitations and next steps', short:'Testing & next', min:2, goal:'Be clear about what is proven, what is not, and what comes next.'}
+];
+
+var SL = {
+ title:'<div class="slide s-title"><div class="kick">Case study &middot; 15 minutes</div><h2>PA Copilot</h2><div class="sub">An AI assistant that gets prior authorization requests ready for the payer, built into the clinic&rsquo;s patient record system.</div><div class="meta"><span class="chip">For medical assistants &amp; PA coordinators</span><span class="chip">Outpatient clinics</span><span class="chip ai">AI &middot; human confirms</span></div></div>',
+ agenda:'<div class="slide"><div class="kick">Agenda</div><h2>Six parts, fifteen minutes</h2><div class="agendalist">'+
+   '<div class="arow"><span class="t">0:00</span><span>Introduction and product overview</span><span class="b"><i style="left:0;width:6.7%"></i></span></div>'+
+   '<div class="arow"><span class="t">1:00</span><span>Healthcare problem and user</span><span class="b"><i style="left:6.7%;width:13.3%"></i></span></div>'+
+   '<div class="arow"><span class="t">3:00</span><span>Research and design decisions</span><span class="b"><i style="left:20%;width:13.3%"></i></span></div>'+
+   '<div class="arow"><span class="t">5:00</span><span>Live prototype walkthrough</span><span class="b"><i style="left:33.3%;width:40%"></i></span></div>'+
+   '<div class="arow"><span class="t">11:00</span><span>Four AI scenarios and edge cases</span><span class="b"><i style="left:73.3%;width:13.3%"></i></span></div>'+
+   '<div class="arow"><span class="t">13:00</span><span>Testing, limitations and next steps</span><span class="b"><i style="left:86.7%;width:13.3%"></i></span></div>'+
+   '</div><div class="insight"><b>In one line:</b> the AI checks the chart against the payer&rsquo;s rules, shows what it found, what is missing and how sure it is, and a person makes the final call.</div></div>',
+ stats:'<div class="slide"><div class="kick">The problem</div><h2>Prior authorization is a weekly grind</h2><div class="grid g4">'+
+   '<div class="stat"><div class="big">39</div><span>prior authorizations per physician, every week</span></div>'+
+   '<div class="stat"><div class="big">13<small>hrs</small></div><span>per week spent on them by physicians and staff</span></div>'+
+   '<div class="stat"><div class="big">40<small>%</small></div><span>of physicians have staff who work only on prior authorizations</span></div>'+
+   '<div class="stat"><div class="big">89<small>%</small></div><span>say prior authorization increases physician burnout</span></div>'+
+   '</div><div class="foot">Source: AMA 2024 prior authorization physician survey, 1,000 physicians</div></div>',
+ workflow:'<div class="slide"><div class="kick">Today&rsquo;s workflow</div><h2>What a medical assistant does for one request</h2><div class="flow">'+
+   '<div class="stp"><b>Request arrives</b><span>An order for an MRI, CT or therapy needs payer approval.</span></div><div class="arr" aria-hidden="true">&rarr;</div>'+
+   '<div class="stp"><b>Look up the rule</b><span>Each payer words its criteria differently.</span><div class="pain">Rules change by payer and procedure</div></div><div class="arr" aria-hidden="true">&rarr;</div>'+
+   '<div class="stp"><b>Search the chart</b><span>Therapy notes, imaging, medication history.</span><div class="pain">Records filed in odd places</div></div><div class="arr" aria-hidden="true">&rarr;</div>'+
+   '<div class="stp"><b>Chase what&rsquo;s missing</b><span>Call or message the provider.</span><div class="pain">Waiting, follow-ups</div></div><div class="arr" aria-hidden="true">&rarr;</div>'+
+   '<div class="stp"><b>Write to the payer</b><span>Attach proof and submit.</span><div class="pain">One missed gap can mean a denial</div></div>'+
+   '</div></div>',
+ persona:'<div class="slide"><div class="kick">The user</div><h2>Medical assistants and PA coordinators</h2><div class="persona">'+
+   '<div class="pcard"><div class="av">SK</div><b>Sarah Kim</b><span>Medical assistant, outpatient clinic. The user in every prototype case.</span><span>Knows the chart well. Not a clinician. Short on time. Her name is on what gets sent.</span></div>'+
+   '<div class="needs"><div class="colh">What she needs</div>'+
+   '<div class="need"><span class="no">01</span><div><b>See what needs her</b><span>Which requests are blocked, and by what, at a glance.</span></div></div>'+
+   '<div class="need"><span class="no">02</span><div><b>Know exactly what is missing</b><span>The specific document, the rule behind it, and where it was searched for.</span></div></div>'+
+   '<div class="need"><span class="no">03</span><div><b>Trust the AI, or know when not to</b><span>Clear confidence, visible evidence, and the final say.</span></div></div>'+
+   '</div></div></div>',
+ research:'<div class="slide"><div class="kick">Research</div><h2>Three inputs, one insight</h2><div class="grid g3">'+
+   '<div class="tile"><span class="no">INPUT 1</span><b>Public burden data</b><span>National survey data on volume, time and burnout from prior authorization.</span></div>'+
+   '<div class="tile"><span class="no">INPUT 2</span><b>The MA&rsquo;s task, step by step</b><span>From incoming request to payer response, and where it stalls.</span></div>'+
+   '<div class="tile"><span class="no">INPUT 3</span><b>How payer criteria read</b><span>Rules like &ldquo;6 weeks of conservative treatment before an MRI.&rdquo;</span></div>'+
+   '</div><div class="insight"><b>Insight:</b> the hard part is not finding a document. It is knowing whether the document truly meets the rule. So the AI must say how sure it is, not just yes or no.</div></div>',
+ decisions:'<div class="slide"><div class="kick">Design decisions</div><h2>Six decisions that build trust</h2><div class="grid g3">'+
+   '<div class="tile"><span class="no">01</span><b>AI is always labeled</b><span>Violet, with an &ldquo;AI &middot; Needs review&rdquo; tag. Never mistaken for a chart fact.</span></div>'+
+   '<div class="tile"><span class="no">02</span><b>Every finding has a confidence</b><span>High, Medium, Needs verification or Uncertain.</span></div>'+
+   '<div class="tile"><span class="no">03</span><b>The AI shows its work</b><span>Sources searched, sources not connected, and where a file was found.</span></div>'+
+   '<div class="tile"><span class="no">04</span><b>One primary, one backup action</b><span>Upload or view first; request from the provider as the fallback.</span></div>'+
+   '<div class="tile"><span class="no">05</span><b>Steps unlock in order</b><span>Locked buttons say why, so the next move is never a guess.</span></div>'+
+   '<div class="tile"><span class="no">06</span><b>A human sends</b><span>Draft, review, then a final confirmation before the payer.</span></div>'+
+   '</div></div>',
+ confidence:'<div class="slide"><div class="kick">Confidence vocabulary</div><h2>Five labels, five behaviors</h2><div class="scale">'+
+   '<div class="lv"><span class="tag ok">High</span><span>The AI is sure of the result.</span><em>Emily Carter</em></div>'+
+   '<div class="lv"><span class="tag bad">Missing</span><span>Used only when confident a document is absent.</span><em>Emily Carter</em></div>'+
+   '<div class="lv"><span class="tag warn">Medium</span><span>Found something; the MA should check it.</span><em>Williams Joe</em></div>'+
+   '<div class="lv"><span class="tag warn">Needs verification</span><span>Evidence is incomplete or conflicting.</span><em>Michael John, Thomas Brown</em></div>'+
+   '<div class="lv"><span class="tag ai">Uncertain</span><span>The AI could not see everything, so absence is not proof.</span><em>Sarah Patel</em></div>'+
+   '</div><div class="foot">Built inside the existing record system &middot; accessibility pass to WCAG 2.1 AA</div></div>',
+ scenarios:'<div class="slide"><div class="kick">Four AI scenarios</div><h2>One case for each way the AI can land</h2><div class="grid g4">'+
+   '<div class="sc"><span class="who">Emily Carter &middot; MRI Lumbar</span><b>Truly missing</b><span>Imaging found. Six weeks of therapy notes are not in the chart.</span><span class="tag ok">High &middot; Missing</span></div>'+
+   '<div class="sc"><span class="who">Williams Joe &middot; CT Abdomen</span><b>Found, hard to locate</b><span>Treatment note filed under a past gastroenterology visit.</span><span class="tag warn">Medium</span></div>'+
+   '<div class="sc"><span class="who">Michael John &middot; MRI Knee</span><b>Unclear duration</b><span>NSAID treatment noted, but no start or end date.</span><span class="tag warn">Needs verification</span></div>'+
+   '<div class="sc"><span class="who">Thomas Brown &middot; CT Chest</span><b>Conflicting records</b><span>One record says 6 weeks of therapy, another says 4.</span><span class="tag warn">Needs verification</span></div>'+
+   '</div></div>',
+ edges:'<div class="slide"><div class="kick">Edge cases</div><h2>What happens when things get messy</h2><div class="cols">'+
+   '<ul class="list"><li>Sources not connected, like fax, make the AI say Uncertain instead of Missing.</li><li>A stale search shows a warning and a Run AI check again button.</li><li>Uploading a second file asks: add it, or replace the first?</li></ul>'+
+   '<ul class="list"><li>Requesting more records after an upload asks first if more are really needed.</li><li>A provider reply arrives as a received document to review before use.</li><li>A Report incorrect finding action is designed in, for when the AI is wrong.</li></ul>'+
+   '</div></div>',
+ testing:'<div class="slide"><div class="kick">Testing</div><h2>What has been tested, and what comes next</h2><div class="cols">'+
+   '<div><div class="colh">Done in the prototype</div><ul class="list ok"><li>Five scenario cases, each with a known right answer</li><li>Every path clicked through, from flag to confirmed send</li><li>Accessibility review against WCAG 2.1 AA</li></ul></div>'+
+   '<div><div class="colh">Next: usability study with MAs</div><ul class="list"><li>Time to resolve a documentation gap</li><li>How often MAs override or correct the AI</li><li>Whether confidence labels match their trust, and signs of over-trust</li><li>Fewer denials for missing paperwork</li></ul></div>'+
+   '</div></div>',
+ limits:'<div class="slide"><div class="kick">Limitations</div><h2>What this prototype does not prove yet</h2><ul class="list warn" style="max-width:62ch">'+
+   '<li>Low-fidelity wireframes; visuals and wording will change.</li><li>AI results are scripted, not produced by a live model.</li><li>Patients, documents and dates are simulated.</li><li>Payer criteria are examples, not real policy.</li><li>Fax records and payer portals are not connected.</li><li>Report incorrect finding is not built yet.</li><li>Scenarios cover common cases, not rare ones.</li></ul></div>',
+ nextsteps:'<div class="slide"><div class="kick">Next steps</div><h2>From prototype to pilot</h2><div class="cols">'+
+   '<ul class="list"><li>Usability sessions with medical assistants and PA coordinators</li><li>Connect a real model and measure accuracy per confidence label</li><li>Add fax and payer portal sources</li><li>Build a library of real payer policies</li><li>Add an audit trail of who decided what</li><li>Pilot in one clinic with one or two payers</li></ul>'+
+   '<div style="display:flex;align-items:center"><div class="closing">The AI finds and explains. The person decides. Nothing reaches a payer without a human saying yes.</div></div>'+
+   '</div><div class="foot">Thank you</div></div>'
+};
+
+var STEPS = [
+ {c:'intro', slide:'title', cap:'Title', t:'Welcome to the PA Copilot case study',
+  say:"Hi, and welcome. This is the PA Copilot case study. PA stands for prior authorization. PA Copilot is an AI assistant, built into a clinic's patient record system. It helps medical assistants get prior authorization requests ready for the insurer. It has one clear job: make sure nothing is missing before a request goes out. Over the next fifteen minutes, I will walk through six parts."},
+ {c:'intro', slide:'agenda', cap:'Agenda', t:'Six parts, fifteen minutes',
+  say:"First, the healthcare problem and the user. Then the research, and the design decisions it led to. Then a six-minute walkthrough of the live prototype. Then four AI scenarios, and the edge cases. And last, testing, limitations, and next steps. The product idea fits in one line. The AI checks the chart against the payer's rules. It shows what it found, what is missing, and how sure it is. And a person always makes the final call."},
+
+ {c:'problem', slide:'stats', cap:'The problem', t:'Prior authorization is a weekly grind',
+  say:"Let's start with the problem. Prior authorization means an insurer must approve a test or treatment before it happens. In the American Medical Association's 2024 survey of one thousand physicians, a practice handled thirty-nine prior authorizations per physician, every week. Physicians and staff spent about thirteen hours a week on them. Forty percent had staff who work only on prior authorizations. And eighty-nine percent said it increases burnout. More than one in four physicians reported a serious adverse event for a patient, linked to prior authorization. Behind every number is a patient waiting for care."},
+ {c:'problem', slide:'workflow', cap:'Today’s workflow', t:'What a medical assistant does for one request',
+  say:"Most of this work lands on medical assistants. Here is their job today. A request comes in. The assistant looks up the payer's rule, and every payer words it differently. Then they search the chart for proof, like therapy notes or imaging. Records are often filed in odd places, or not there at all. If something is missing, they chase the provider, and wait. Then they write to the payer. This happens dozens of times a week, under deadlines. One missed gap can mean a denial, and a patient who waits longer for care."},
+ {c:'problem', slide:'persona', cap:'The user', t:'Meet the user: Sarah Kim',
+  say:"So our user is the medical assistant, or the prior authorization coordinator, in an outpatient clinic. In the prototype, she is Sarah Kim. Sarah knows the chart well. She is not a clinician, and she is short on time. She works across many payers, each with its own portal and its own rules. She needs three things. First, to see quickly which requests need her. Second, to know exactly what is missing, and why. Third, to trust the AI, or know when not to. Her name is on what gets sent. That need for trust shaped almost every design decision."},
+
+ {c:'design', slide:'research', cap:'Research', t:'Three inputs, one insight',
+  say:"The research drew on three inputs. First, public data on the burden of prior authorization, like the survey you just saw. Second, the medical assistant's task, step by step, from request to payer response. Third, how payer criteria are actually written. For example, six weeks of conservative treatment before an MRI. One insight stood out. The hard part is not finding a document. It is knowing whether the document truly meets the rule. So the AI must say how sure it is, and where it looked, not just yes or no."},
+ {c:'design', slide:'decisions', cap:'Design decisions', t:'Six decisions that build trust',
+  say:"That led to six design decisions. One. Anything the AI says is violet and labeled, so it never looks like a chart fact. Two. Every finding carries a confidence label. Three. The AI shows its work, including sources it searched, and sources it could not reach. Four. Each finding has one primary action, and one backup. Five. Later steps stay locked until earlier ones are done, and each locked button says why. Six. Nothing reaches a payer without a draft, a review, and a final confirmation. Together, these keep the AI helpful, but never in charge."},
+ {c:'design', slide:'confidence', cap:'Confidence vocabulary', t:'Five labels, five behaviors',
+  say:"The confidence vocabulary is the heart of the design. High means the AI is sure. Missing is used only when it is sure a document is absent. Medium means it found something, but the assistant should check. Needs verification means the evidence is incomplete, or conflicting. Uncertain means the AI could not see everything, so absence is not proof. Each label changes what the screen lets Sarah do next. Two more choices. The copilot lives inside the existing record system, not a new app. And the screens had an accessibility pass to WCAG 2.1 AA."},
+
+ {c:'demo', img:'01-login', cap:'Sign in', t:'Sign in to Patient Care',
+  say:"Now, the live prototype. Sarah signs in to Patient Care, the clinic's record system. PA Copilot appears inside it as a new feature. There is no new app to learn, and no new login. The prototype uses simulated patients, so everything you see is safe to show."},
+ {c:'demo', img:'02-dashboard', cap:'Dashboard', t:'The dashboard shows what needs her',
+  say:"She lands on her dashboard. The violet card is the AI copilot. It lists the requests that need documents today. Beside it, a summary shows how many requests are new, pending, approved, or denied. The tiles give her the whole queue at a glance, before she opens a single case. Below are today's tasks, and recent activity. One button takes her to the full list."},
+ {c:'demo', img:'03-list', cap:'Prior Authorizations', t:'The prior authorization list',
+  say:"This is the prior authorization list. Each row shows the patient, the procedure, the payer, a status, and a due date. Under each status, the AI adds a short reason, like one document missing. Sarah can filter by status or payer, and pick a date range. A green note confirms the record system is connected, and synced two minutes ago. Let's open Emily Carter, the first request."},
+ {c:'demo', img:'04-emily-top', cap:'Emily Carter – case', t:'Opening Emily Carter’s request',
+  say:"Emily needs a lumbar spine MRI, approved by Blue Cross Blue Shield. The AI analysis is already done. The blue card holds the patient, procedure, payer, and dates. On the right, the AI's confidence is High. Opening the case also moves it from Needs Review to Action Required, so the team knows someone is on it. Three sections sit below: the findings, the recommended actions, and an AI assistant. Each opens on tap, to keep the screen calm."},
+ {c:'demo', img:'05-emily-findings', cap:'Emily Carter – AI findings', t:'What the AI found, and what is missing',
+  say:"Here are the AI findings. Blue Cross requires six weeks of conservative treatment before this MRI. The imaging report was found, and it is attached. But physical therapy notes are not in the chart. On the right, the primary action is to upload the notes. The backup is to request them from the referring provider. The AI even suggests who to contact, and what to ask for."},
+ {c:'demo', img:'06-emily-sources', cap:'Emily Carter – search sources', t:'The AI shows its work',
+  say:"Can Sarah trust that? She opens the search sources. The AI lists each place it searched: the record, documents, clinical notes, imaging, and medications. It also lists what it could not reach, like outside fax records and the payer portal. And it shows when it last checked. This is the AI showing its work. If a source is not connected, Sarah knows a document might still exist elsewhere."},
+ {c:'demo', img:'07-emily-criteria', cap:'Emily Carter – payer criteria', t:'The payer rule as a checklist',
+  say:"Next, the payer criteria for this case. The rule is written in plain language. Below it is a checklist. The physician order is on file. The clinical notes are on file. The prior imaging is attached. Only the six weeks of treatment is marked not found. A note reminds Sarah these are example criteria, and real policy must always be confirmed."},
+ {c:'demo', img:'08-emily-help', cap:'Emily Carter – contextual help', t:'Contextual help explains the case',
+  say:"Contextual help opens a side panel for this exact case. It shows the requirement, the finding, and the actions. Because the AI is confident, it can say Missing, instead of Needs verification. It also draws the flow, from payer rule, to chart check, to request. A new staff member can learn the logic from this panel alone."},
+ {c:'demo', img:'09-emily-actions', cap:'Emily Carter – recommended actions', t:'Three steps, unlocked in order',
+  say:"The recommended actions turn the finding into three steps. Confirm the requirement. View the documentation. Prepare the payer response. Steps two and three are locked, because nothing is attached yet. Each locked button says exactly why. Sarah is never left guessing what to do next."},
+ {c:'demo', img:'10-emily-assistant', cap:'Emily Carter – AI assistant', t:'The assistant will not guess',
+  say:"The AI assistant speaks plainly. Here it says it found no supporting documents, so it will not draft a message. It asks Sarah to check the chart, or request the records. This is deliberate. The AI does not fill a gap with guesses. It would rather hand the decision back than be wrong."},
+ {c:'demo', img:'11-emily-request', cap:'Emily Carter – request records', t:'Requesting the missing notes',
+  say:"Sarah chooses to request the notes. A message opens, already addressed to the referring provider. It includes the patient, the record number, the procedure, and the payer. She can edit every word before sending. If she had already uploaded files, the app would first ask whether she really needs more."},
+ {c:'demo', img:'12-emily-sent', cap:'Emily Carter – request sent', t:'Request sent, awaiting response',
+  say:"The request is sent. A green check shows who received it, and when. An amber badge reads Awaiting response. Anyone who opens this case can see the request is in progress."},
+ {c:'demo', img:'13-emily-uploaded', cap:'Emily Carter – notes uploaded', t:'Uploading the notes',
+  say:"Now, say Sarah already has the notes. She uploads them. The red Not Found row turns green, and reads Manually Found, with the file listed below. The AI does not quietly rewrite its finding. It shows that a person closed the gap. The draft step now unlocks."},
+ {c:'demo', img:'14-emily-draft', cap:'Emily Carter – draft response', t:'The AI drafts, Sarah reviews',
+  say:"She opens the draft response. The AI has written a message to Blue Cross, naming the patient, the procedure, and the attachments. An amber note is clear. This only drafts the response. Sarah must review the documents before anything is sent. She can edit the message, just like the request."},
+ {c:'demo', img:'15-emily-confirm', cap:'Emily Carter – confirm and send', t:'One final confirmation',
+  say:"A last screen sums up the recipient, the files, and the full message. It warns that sending cannot be undone. Only when Sarah confirms does it go to the payer. That is the full journey, from flag to submission, with a person in control at every step."},
+ {c:'demo', img:'60-list-final', cap:'Prior Authorizations', t:'Back to the queue',
+  say:"Back on the list, Emily's request now shows Action Required. Sarah moves on to the next one. The AI took on the searching and the first draft. The judgment stayed with her. Every other request follows the same pattern, so she learns it once."},
+
+ {c:'scen', slide:'scenarios', cap:'Four AI scenarios', t:'One case for each way the AI can land',
+  say:"Now, the four AI scenarios. The prototype has one case for each. Emily, whom we just saw, is the first. The document is truly missing, and the AI is confident. Williams Joe is the second. The document exists, but it is filed in an odd place. Michael John is the third. The AI found treatment, but cannot tell if it lasted long enough. Thomas Brown is the fourth. Two records disagree."},
+ {c:'scen', img:'21-williams-findings', cap:'Williams Joe – found, hard to locate', t:'Williams Joe: found in an odd place',
+  say:"For Williams Joe, the AI found a treatment note under a past gastroenterology visit, dated June eighteenth. It shows the full path, so Sarah can open it, check it, and attach it. No one has to request a record that already exists."},
+ {c:'scen', img:'31-michael-findings', cap:'Michael John – needs verification', t:'Michael John: duration unclear',
+  say:"For Michael John, the AI found an anti-inflammatory medicine in a clinical note, but no start or end date. Aetna requires a minimum duration. So the label is Needs verification, and drafting stays locked until Sarah reviews the note."},
+ {c:'scen', img:'41-thomas-findings', cap:'Thomas Brown – conflicting records', t:'Thomas Brown: records disagree',
+  say:"For Thomas Brown, one record says six weeks of therapy. Another says four. The payer needs six. The AI never says satisfied, and never says missing. It shows both records side by side. Sarah decides, or verifies with the provider."},
+ {c:'scen', img:'50-sarah', cap:'Sarah Patel – uncertain', t:'Edge case: when the AI cannot see everything',
+  say:"Then the edge cases. In Sarah Patel's case, no therapy notes are in the chart, but fax records are not connected. So the label is Uncertain, not Missing. A banner warns the search may be out of date, with a button to run it again."},
+ {c:'scen', slide:'edges', cap:'Edge cases', t:'More edge cases the prototype handles',
+  say:"The prototype handles other edge cases too. A second upload asks whether to add the file, or replace the first. Requesting more records after an upload asks first if more are needed. A provider reply arrives as a document to review. And a Report incorrect finding action is designed in, for when the AI gets it wrong."},
+
+ {c:'next', slide:'testing', cap:'Testing', t:'What has been tested',
+  say:"Finally, testing, limitations, and next steps. So far, testing has been at the prototype level. Each scenario case was built with a known right answer. Every path was clicked through, from flag to confirmed send. And the screens had an accessibility review. The next round is a usability study with real medical assistants. We would measure the time to resolve a gap, how often they correct the AI, and whether the confidence labels match their trust. We would also watch for over-trust, where an assistant accepts the AI without checking. Success means fewer denials for missing paperwork."},
+ {c:'next', slide:'limits', cap:'Limitations', t:'What this prototype does not prove yet',
+  say:"There are clear limitations. These are low-fidelity wireframes. The AI results are scripted, not produced by a live model. Patients and documents are simulated. Payer criteria are examples, not real policy. Fax records and payer portals are not connected. And reporting a wrong finding is not built yet. The scenarios also cover common cases, not rare ones. So the prototype shows the experience, not the accuracy."},
+ {c:'next', slide:'nextsteps', cap:'Next steps', t:'From prototype to pilot',
+  say:"The next steps follow from those limits. Run usability sessions with medical assistants and coordinators. Connect a real model, and measure accuracy for each confidence label. Add fax and payer portal sources. Build a library of real payer policies. And add an audit trail of who decided what. The first milestone would be a small pilot in one clinic, with one or two payers, compared against today's process. Thank you for listening. The core idea is simple. The AI finds and explains. The person decides. Nothing reaches a payer without a human saying yes. I'm happy to take questions."}
+];
+
+var START={intro:0,problem:60,design:180,demo:300,scen:660,next:780};
+var $=function(i){return document.getElementById(i)};
+var cur=0, playing=false, synth=('speechSynthesis' in window)?window.speechSynthesis:null, voices=[];
+var elapsed=0, tick=null;
+
+function chOf(id){return CH.find(function(c){return c.id===id})}
+function stepsIn(id){return STEPS.filter(function(s){return s.c===id})}
+function firstIndex(id){return STEPS.findIndex(function(s){return s.c===id})}
+function fmt(t){t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+
+function build(){
+  var a='', r='';
+  CH.forEach(function(c){
+    a+='<button type="button" data-c="'+c.id+'" style="flex:'+c.min+' 1 0" aria-label="'+c.name+', '+c.min+' min"><span class="bar"><i></i></span><span class="lbl">'+c.short+' &middot; '+c.min+'m</span></button>';
+    r+='<div class="sec" data-c="'+c.id+'"><button type="button" aria-expanded="false"><span class="k">'+c.k+'</span><span>'+c.name+'</span><span class="n">'+c.min+' min</span></button><ol>';
+    stepsIn(c.id).forEach(function(s){r+='<li data-i="'+STEPS.indexOf(s)+'"><button type="button">'+s.t+'</button></li>'});
+    r+='</ol></div>';
+  });
+  $('agenda').innerHTML=a; $('railList').innerHTML=r;
+  $('agenda').addEventListener('click',function(e){var b=e.target.closest('button[data-c]');if(b)go(firstIndex(b.dataset.c),true)});
+  $('railList').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    var li=b.closest('li'); if(li) go(+li.dataset.i,true); else go(firstIndex(b.closest('.sec').dataset.c),true);
+  });
+}
+
+function render(){
+  var s=STEPS[cur], c=chOf(s.c), list=stepsIn(s.c), pos=list.indexOf(s)+1;
+  var vp=$('viewport');
+  if(s.slide){ vp.innerHTML=SL[s.slide]; $('cap').textContent='PA Case Study · '+s.cap; }
+  else { vp.innerHTML='<img id="shot" src="img/'+s.img+'.jpg" alt="Prototype screenshot: '+s.cap+'" width="1440" height="900"><span class="zoomhint">Click to enlarge</span>';
+         $('cap').textContent='Patient Care prototype · '+s.cap;
+         $('shot').onclick=openLb; }
+  $('stepmeta').textContent='Part '+c.k+' · '+c.short+' · step '+pos+' of '+list.length;
+  $('stitle').textContent=s.t;
+  var parts=s.say.match(/[^.!?]+[.!?]+(\s|$)/g)||[s.say];
+  $('say').innerHTML=parts.map(function(x){return '<span class="s">'+x.trim()+' </span>'}).join('');
+  var words=list.reduce(function(n,x){return n+x.say.split(/\s+/).length},0);
+  $('chap').innerHTML='<h4>Part '+c.k+' of 06</h4><dl><div><dt>Section</dt><dd>'+c.name+'</dd></div><div><dt>Time slot</dt><dd class="num">'+fmt(START[c.id])+' – '+fmt(START[c.id]+c.min*60)+' &middot; '+c.min+' min</dd></div><div><dt>Goal of this part</dt><dd>'+c.goal+'</dd></div><div><dt>Steps in this part</dt><dd class="num">'+list.length+' &middot; about '+words+' words of script</dd></div></dl>';
+  $('counter').textContent='Step '+(cur+1)+' of '+STEPS.length;
+  var ci=CH.indexOf(c);
+  document.querySelectorAll('#agenda button').forEach(function(b,i){
+    var fill=i<ci?100:(i>ci?0:pos/list.length*100);
+    b.querySelector('i').style.width=fill+'%'; b.classList.toggle('on',i===ci);
+    if(i===ci) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('.sec').forEach(function(el){var on=el.dataset.c===s.c;el.classList.toggle('active',on);el.querySelector('button').setAttribute('aria-expanded',on)});
+  document.querySelectorAll('.sec li').forEach(function(el){el.classList.toggle('cur',+el.dataset.i===cur)});
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}
+}
+
+function setPlayLabel(){ $('play').innerHTML=playing?'&#10074;&#10074; Pause':'&#9654; Play'; }
+function startClock(){ if(tick) return; tick=setInterval(function(){elapsed++;$('elapsed').textContent=fmt(elapsed)},1000); }
+function stopClock(){ clearInterval(tick); tick=null; }
+function stop(){ if(synth) synth.cancel(); playing=false; stopClock(); setPlayLabel(); document.querySelectorAll('.say .s.on').forEach(function(x){x.classList.remove('on')}); }
+function go(i,user){
+  if(i<0||i>=STEPS.length) return;
+  var was=playing; stop(); cur=i;
+  if(user){ var s=STEPS[i]; elapsed=Math.max(elapsed,0); }
+  render(); if(user&&was) setTimeout(speak,150);
+}
+function pickVoice(){ var v=$('voice').value; return v?(voices.find(function(x){return x.name===v})||null):null; }
+function speak(){
+  if(!synth) return;
+  synth.cancel(); playing=true; setPlayLabel(); startClock();
+  var nodes=[].slice.call(document.querySelectorAll('.say .s')), idx=0, mine=cur;
+  function next(){
+    if(!playing||mine!==cur) return;
+    document.querySelectorAll('.say .s.on').forEach(function(x){x.classList.remove('on')});
+    if(idx>=nodes.length){
+      if($('auto').checked&&cur<STEPS.length-1){ setTimeout(function(){ if(!playing) return; cur++; render(); speak(); },450); }
+      else { playing=false; stopClock(); setPlayLabel(); }
+      return;
+    }
+    var n=nodes[idx++]; n.classList.add('on');
+    var u=new SpeechSynthesisUtterance(n.textContent.trim());
+    u.rate=parseFloat($('rate').value); var v=pickVoice(); if(v){u.voice=v;u.lang=v.lang}else{u.lang='en-US'}
+    u.onend=next; u.onerror=function(){ if(playing&&mine===cur) next() };
+    synth.speak(u);
+  }
+  next();
+}
+function toggle(){ if(!synth) return; if(playing) stop(); else speak(); }
+function loadVoices(){
+  if(!synth) return;
+  voices=synth.getVoices().filter(function(v){return /^en/i.test(v.lang)});
+  var sel=$('voice'), keep=sel.value;
+  sel.innerHTML='<option value="">Default</option>'+voices.map(function(v){return '<option value="'+v.name.replace(/"/g,'&quot;')+'">'+v.name+' ('+v.lang+')</option>'}).join('');
+  sel.value=keep;
+}
+function openLb(){ var s=$('shot'); if(!s) return; $('lbimg').src=s.src; $('lbimg').alt=s.alt; $('lb').hidden=false; $('lbclose').focus(); }
+
+build();
+var st=parseInt((location.hash||'').replace('#s',''),10);
+if(st>=1&&st<=STEPS.length) cur=st-1;
+elapsed=START[STEPS[cur].c]; $('elapsed').textContent=fmt(elapsed);
+render();
+if(!synth){ $('nosupport').style.display='block'; $('play').disabled=true; $('play').textContent='Voice unavailable'; }
+else { loadVoices(); if(synth.onvoiceschanged!==undefined) synth.onvoiceschanged=loadVoices; }
+$('prev').onclick=function(){go(cur-1,true)};
+$('next').onclick=function(){go(cur+1,true)};
+$('play').onclick=toggle;
+$('rate').onchange=function(){ if(playing){stop();speak()} };
+$('voice').onchange=function(){ if(playing){stop();speak()} };
+$('agenda').addEventListener('click',function(){ elapsed=START[STEPS[cur].c]; $('elapsed').textContent=fmt(elapsed); });
+$('railList').addEventListener('click',function(e){ if(!e.target.closest('li')){ elapsed=START[STEPS[cur].c]; $('elapsed').textContent=fmt(elapsed); } });
+document.addEventListener('keydown',function(e){
+  if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if(!$('lb').hidden){ if(e.key==='Escape') $('lb').hidden=true; return }
+  if(e.key==='ArrowRight') go(cur+1,true);
+  else if(e.key==='ArrowLeft') go(cur-1,true);
+  else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();toggle()}
+});
+$('lbclose').onclick=function(e){e.stopPropagation();$('lb').hidden=true};
+$('lb').onclick=function(){$('lb').hidden=true};
+window.addEventListener('beforeunload',function(){ if(synth) synth.cancel() });
+</script>
+
+</body></html>
